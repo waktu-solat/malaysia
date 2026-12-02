@@ -32,52 +32,45 @@ districts yet, so these are kept apart from JAKIM's `SGRnn` codes to avoid clash
 these files when e-Solat is down or has nothing for the zone. (Selangor's
 districts are the exception: from 2027 this repo is their only source.)
 
-- **JAKIM copies (47):** JHR01–04, KDH01–07, KTN01–02, MLK01, NGS01–03,
-  PHG01–07, PLS01, PNG01, PRK01–07, SWK01–09, TRG01–04, WLY01. JAKIM's response
-  for 1 Jan – 31 Dec 2027, stored unchanged (fetched 24 Nov 2026).
-- **WLY02 (Labuan), corrected copy.** JAKIM's response with two errors fixed;
+**Rule: every file here is JAKIM's own data whenever e-Solat has it.** Our own
+estimate is used only for a zone e-Solat has nothing for, and is replaced as
+soon as JAKIM publishes. The one exception is an obvious slip in JAKIM's file
+(an hour or twelve off, e.g. 18:28 typed as 06:28): that time keeps our
+correction, and the zone stays in `pending.json` until JAKIM fixes it.
+
+- **JAKIM copies (56):** JHR01–04, KDH01–07, KTN01–02, MLK01, NGS01–03,
+  PHG01–07, PLS01, PNG01, PRK01–07, SBH01–09, SWK01–09, TRG01–04, WLY01.
+  JAKIM's response for 1 Jan – 31 Dec 2027, stored unchanged (fetched 24 Nov
+  2026; Sabah 2 Dec 2026).
+  - SBH06's December Maghrib is as JAKIM published it, although it is about
+    9 minutes earlier than November's trend (30 Nov 18:05, 1 Dec 17:57), the
+    same as JAKIM's December 2026. It is not a slip of the kind above, so it is
+    JAKIM's call.
+- **WLY02 (Labuan), corrected copy.** JAKIM's response with one slip fixed;
   nothing else differs.
-  - Maghrib 06:28 on 20–25 May 2027 (the same as Dhuha, before Asar) is
-    18:28 here. 18:28 is JAKIM's own WLY02 Maghrib for 20–25 May 2023, the
-    year with the same leap-year position (2023 and 2027 Maghrib agree on 354
-    of the other 359 days), and fits 19 May (18:28) and 26 May (18:29).
   - Asar 14:50 on 10 Jan 2027 is 15:50 here: JAKIM has 15:50 on 10 January in
     2023, 2024, 2025 and 2026, and 15:50 on 9 and 11 January 2027.
-- **SBH01–SBH09 (Sabah), estimates.** e-Solat has no Sabah 2027 yet (checked
-  24 Nov 2026; Pejabat Mufti Negeri Sabah's site points to e-Solat and has no
-  2027 PDF). These files are **not JAKIM's timetable**: they say
-  `"provisional": true` and `"status": "PROVISIONAL"`, and are replaced by
-  JAKIM's own as soon as it is published. See below for how they are made.
+  - (JAKIM's Maghrib 06:28 on 20–25 May 2027, corrected here to 18:28, was
+    fixed by JAKIM by 2 Dec 2026.)
 - SGR01–SGR03: replaced by the Selangor district zones above.
 
-### How the Sabah estimates are made
+### When JAKIM has no data: estimates
 
-`tools/estimate_provisional.py`:
-- **Each time** is JAKIM's 2026 time for the same date.
-- **Where 2026 and 2025 differ by more than 2 minutes,** one of them has a
-  copy error. The 2025 value is used if it fits its own neighbouring days;
-  otherwise the 2026 value if it does; otherwise the median of the 2026
-  neighbours. This repaired:
-  - SBH06, 12–14 March: a 3-day block 3–6 minutes off.
-  - SBH06, December: Maghrib about 9 minutes earlier all month than both 2025
-    and January–November 2026. 2026's December matches the zone's pre-2025
-    times, so it looks like old data. The 2025 (current) times are used, which
-    is also the later, safer side for Maghrib.
-  - SBH09, 28–31 March: a 4-day block about 10 minutes off.
-- **Imsak** is Subuh less 10 minutes, as in every JAKIM row except copy errors.
-- **Hijri dates** come from JAKIM's national 2027 calendar (the same in every
-  zone).
-- **Accuracy:** the same method, tried on six zones whose real 2027 is known
-  (WLY02, SWK01, SWK08, KTN01, JHR01, PRK02), was exact on 93.4% of
-  times and within 1 minute on all of them, Dhuha aside. JHR01's Dhuha
-  changed by 2 minutes in 2027. On Sabah itself, 2026 estimated from
-  2025 + 2024 matched JAKIM's 2026 to within 1 minute on 99.2% of times; most
-  of the rest are JAKIM's own 2026 errors.
+`tools/estimate_provisional.py` built the Sabah 2027 files used from 24 Nov to
+2 Dec 2026, before JAKIM published. Estimates say `"provisional": true` and
+`"status": "PROVISIONAL"`.
+- **Each time** is JAKIM's previous-year time for the same date; where that and
+  the year before differ by more than 2 minutes, the one that fits its
+  neighbouring days is used.
+- **Imsak** is Subuh less 10 minutes.
+- **Hijri dates** come from JAKIM's national calendar for the year.
+- **Accuracy:** against JAKIM's real Sabah 2027, 90–94% of times were exact
+  and all were within 1 minute, except SBH06's December Maghrib (see above).
 
 ## Daily check until JAKIM is right
 
-`pending.json` lists every zone whose file here is not JAKIM's own (the
-estimates and the corrected copy). Check it **every day** until it is empty:
+`pending.json` lists every zone whose file here is not JAKIM's own (an
+estimate or a corrected copy). Check it **every day** until it is empty:
 
 ```sh
 python3 backup_esolat.py --year 2027 --pending
@@ -106,8 +99,6 @@ python3 backup_esolat.py --year 2027 --pending
 ├── SGRD01 … SGRD09/        Selangor districts (Jabatan Mufti Negeri Selangor)
 │   └── 2027.json
 ├── JHR01 … WLY02/         JAKIM e-Solat fallback copies
-│   └── 2027.json
-├── SBH01 … SBH09/         provisional estimates (until JAKIM publishes)
 │   └── 2027.json
 ├── pending.json           zones still waiting for a correct JAKIM file
 ├── backup_esolat.py       fetch, validate and store JAKIM's files
